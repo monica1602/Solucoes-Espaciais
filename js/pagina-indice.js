@@ -46,7 +46,7 @@ function atualizar() {
   gravarEstado({ ref: estado.ref, obj: estado.obj, local: selecionado, w: personalizado ? codificarPesos(pesos) : null });
   atualizarLinks();
   const r = ranking(filtrar(LOCAIS), ref(), pesos, VARIAVEIS, COMPAT);
-  if (r.length && !r.some((x) => x.local.id === selecionado)) selecionado = r.find((x) => x.local.pais === 'Brasil')?.local.id ?? r[0].local.id;
+  if (!filtrar(LOCAIS).some((l) => l.id === selecionado)) selecionado = r.find((x) => x.local.pais === 'Brasil')?.local.id ?? r[0]?.local.id ?? selecionado;
   $('#tabela tbody').innerHTML = r.map((x, i) => {
     const f = sensibilidade(x.local, ref(), pesos, VARIAVEIS, COMPAT, 100);
     return `<tr class="${x.local.id === selecionado ? 'sel' : ''}">
@@ -69,7 +69,7 @@ function ficha() {
   if (!local) return;
   const res = pontuar(local, ref(), pesos, VARIAVEIS, COMPAT);
   if (res.S === null) {
-    $('#ficha').innerHTML = `<h3>${esc(local.nome)}</h3><p class="aviso-box">Nenhuma variável com peso maior que zero se aplica a esta referência. Aumente algum peso para calcular o índice.</p>`;
+    $('#ficha').innerHTML = `<h3>${esc(local.nome)}</h3><p class="aviso-box">Nenhuma variável com peso maior que zero tem dado para este local e esta referência. Aumente outro peso para calcular o índice.</p>`;
     Plotly.react('graf-contrib', [], PLOTLY_LAYOUT, PLOTLY_CFG);
     $('#exportar').disabled = true;
     $('#exportar').onclick = null;
