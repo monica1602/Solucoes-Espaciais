@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10 soluções e matriz de avaliação – AnalogBR</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<main>
+  <section class="hero">
+    <span class="selo">Parte 2, 3 e 6 do planejamento</span>
+    <h1>10 soluções avaliadas, 3 combinadas</h1>
+    <p class="sub">Avaliamos dez propostas com 12 critérios (notas de 1 a 5 e pesos justificados). As três primeiras colocadas se complementam e foram combinadas em um único protótipo: o <b>AnalogBR</b>.</p>
+  </section>
+  <div class="grade" id="cartoes"></div>
+
+  <h2>Matriz de avaliação</h2>
+  <div class="aviso-box">As notas são estimativas argumentadas da equipe, não avaliações oficiais da NASA. Pesos: aderência ao desafio (12%) e relevância, originalidade, viabilidade e dados (10% cada) pesam mais porque definem se o protótipo é útil e possível em 48 horas.</div>
+  <div class="tabela-rolagem"><table id="matriz"></table></div>
+
+  <h2>Por que combinar as três primeiras</h2>
+  <div class="tabela-rolagem"><table>
+    <thead><tr><th></th><th>AI Planetary Analog Finder</th><th>Moon and Mars Similarity Index</th><th>Analog Discovery Brazil</th></tr></thead>
+    <tbody>
+      <tr><td>Papel no AnalogBR</td><td>Motor de descoberta de candidatos</td><td>Explicação e comparação</td><td>Recorte geográfico e catálogo</td></tr>
+      <tr><td>Problema que resolve</td><td>Como achar locais ainda não reconhecidos</td><td>Como medir e justificar a semelhança</td><td>Onde procurar além dos locais clássicos</td></tr>
+      <tr><td>Dados</td><td>NASA POWER, MODIS NDVI, SRTM</td><td>Mesmas variáveis + litologia e feições</td><td>Catálogo de 18 locais brasileiros + grade de 325 células</td></tr>
+      <tr><td>Técnicas</td><td>PCA, K-Means, Isolation Forest, vizinho mais próximo</td><td>Similaridade por tipo de variável, pesos, sensibilidade</td><td>Classificação de status (estabelecido → hipotético)</td></tr>
+      <tr><td>Dificuldade</td><td>Média</td><td>Baixa</td><td>Média (verificação de literatura)</td></tr>
+      <tr><td>Principal risco</td><td>Falsos positivos</td><td>Nota única esconder diferenças</td><td>Chamar de “inédito” o que só falta na base</td></tr>
+      <tr><td>Como reduzimos</td><td>Comparação com análogos conhecidos e controle negativo</td><td>Notas por dimensão, faixa P10–P90 e confiança</td><td>Status explícito e protocolo de 12 etapas</td></tr>
+      <tr><td>Potencial educacional</td><td>Mostra IA explicável na prática</td><td>Ensina o que é (e o que não é) um análogo</td><td>Aproxima a exploração espacial do Brasil</td></tr>
+    </tbody>
+  </table></div>
+  <p><a class="botao" href="indice.html">Usar o índice</a> <a class="botao sec" href="descoberta.html">Ver a descoberta com IA</a></p>
+</main>
+<script type="module" src="js/layout.js"></script>
+<script type="module" src="js/pagina-solucoes.js"></script>
+</body>
+</html>

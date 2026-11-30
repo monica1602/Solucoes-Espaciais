@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapa interativo de análogos – AnalogBR</title>
+  <meta name="description" content="Mapa de locais análogos à Lua e a Marte no Brasil e no mundo, com camada de similaridade da grade do Nordeste.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/estilo.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <span class="selo terra">Mapa interativo</span><span class="selo">Brasil + análogos internacionais</span>
+    <h1>Onde estão a Lua e Marte na Terra?</h1>
+    <p class="sub">Os pontos são locais do catálogo (estabelecidos, com estudos parciais, candidatos e um controle negativo). A camada de cores cobre o semiárido do Nordeste e o Maranhão em células de 0,5° e mostra o Índice de Similaridade calculado com dados reais da NASA para a referência escolhida.</p>
+  </section>
+  <div class="layout-app">
+    <aside class="painel-lateral" aria-label="Filtros do mapa">
+      <label>Corpo celeste</label>
+      <div class="alternar" role="group" aria-label="Corpo celeste">
+        <button type="button" data-corpo="marte" aria-pressed="true">Marte</button>
+        <button type="button" data-corpo="lua" class="lua" aria-pressed="false">Lua</button>
+      </div>
+      <label for="ref">Ambiente de referência</label>
+      <select id="ref"></select>
+      <label for="obj">Objetivo</label>
+      <select id="obj"></select>
+      <label>Status dos locais</label>
+      <div class="filtros" id="status"></div>
+      <label><input type="checkbox" id="ver-grade" checked> Camada de similaridade (grade do Nordeste)</label>
+      <label><input type="checkbox" id="ver-raros"> Destacar células raras (Isolation Forest)</label>
+      <p><button class="botao sec pequeno" type="button" id="ver-brasil">Ver Brasil</button> <button class="botao sec pequeno" type="button" id="ver-mundo">Ver mundo</button> <button class="botao sec pequeno" type="button" id="ver-nordeste">Ver Nordeste</button></p>
+      <div id="resumo" class="info-box" style="font-size:.88rem"></div>
+    </aside>
+    <section>
+      <div id="mapa" role="region" aria-label="Mapa interativo"></div>
+      <p class="sub" style="font-size:.85rem">Dica: clique em um ponto ou célula para ver os detalhes. Use o seletor de camadas (canto superior direito) para alternar entre mapa escuro e imagem de satélite.</p>
+    </section>
+  </div>
+</main>
+<script type="module" src="js/layout.js"></script>
+<script type="module" src="js/pagina-mapa.js"></script>
+</body>
+</html>
