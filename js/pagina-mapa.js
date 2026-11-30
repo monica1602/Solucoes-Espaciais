@@ -66,10 +66,11 @@ function desenhar() {
   if ($('#ver-grade').checked) {
     for (const c of CELULAS) {
       const r = pontuar(c, ref(), pesos(), VARIAVEIS, COMPAT);
-      notas.push({ c, S: r.S });
+      if (r.S !== null) notas.push({ c, S: r.S });
+      const cor = r.S === null ? '#4b5060' : corEscala(r.S / 100);
       const raro = $('#ver-raros').checked && c.anomalo;
       L.rectangle([[c.lat - meio, c.lon - meio], [c.lat + meio, c.lon + meio]], {
-        color: raro ? '#c084fc' : corEscala(r.S / 100), weight: raro ? 2 : 0.3, fillColor: corEscala(r.S / 100), fillOpacity: 0.62,
+        color: raro ? '#c084fc' : cor, weight: raro ? 2 : 0.3, fillColor: cor, fillOpacity: 0.62,
       }).bindPopup(popupCelula(c, r)).addTo(camadaGrade);
       retangulos[c.id] = { c, camada: camadaGrade.getLayers().at(-1) };
     }
@@ -86,7 +87,7 @@ function desenhar() {
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); m.openPopup(); } });
   }
   const top = notas.sort((a, b) => b.S - a.S).slice(0, 3);
-  $('#resumo').innerHTML = `<b>${visiveis.length}</b> locais visíveis${notas.length ? ` e <b>${notas.length}</b> células da grade.<br>Células com maior S para ${esc(ref().nome)}: ${top.map((t) => `${fmt(t.c.lat, 1)}°, ${fmt(t.c.lon, 1)}° (S ${fmt(t.S, 0)})`).join('; ')}.` : '.'}<br><small>Células são hipóteses para investigação, não análogos confirmados.</small>`;
+  $('#resumo').innerHTML = `<b>${visiveis.length}</b> locais visíveis${$('#ver-grade').checked ? ` e <b>${notas.length}</b> células pontuadas na grade.<br>${top.length ? `Células com maior S para ${esc(ref().nome)}: ` : 'Nenhuma célula pode ser pontuada com os pesos atuais (sem dado nas variáveis com peso).'}${top.map((t) => `${fmt(t.c.lat, 1)}°, ${fmt(t.c.lon, 1)}° (S ${fmt(t.S, 0)})`).join('; ')}${top.length ? '.' : ''}` : '.'}<br><small>Células são hipóteses para investigação, não análogos confirmados.</small>`;
 }
 
 function controles() {
