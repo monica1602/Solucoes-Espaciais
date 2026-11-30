@@ -1,0 +1,476 @@
+{
+  "aviso": "Perfis de referência simplificados definidos pela equipe a partir de ordens de grandeza publicadas. Os valores de declividade e rugosidade são parâmetros de demonstração e devem ser verificados com MOLA/HiRISE (Marte) e LOLA (Lua).",
+  "variaveis": [
+    {
+      "chave": "precip",
+      "nome": "Precipitação anual",
+      "unidade": "mm/ano",
+      "dimensao": "ambiente",
+      "tipo": "menor_melhor",
+      "tolerancia": 250,
+      "qualidade": 0.6,
+      "fonte": "NASA POWER (PRECTOTCORR, climatologia 2001-2020)"
+    },
+    {
+      "chave": "umidade",
+      "nome": "Umidade relativa do ar",
+      "unidade": "%",
+      "dimensao": "ambiente",
+      "tipo": "menor_melhor",
+      "tolerancia": 25,
+      "qualidade": 0.6,
+      "fonte": "NASA POWER (RH2M)"
+    },
+    {
+      "chave": "amplitude",
+      "nome": "Amplitude térmica diária",
+      "unidade": "°C",
+      "dimensao": "ambiente",
+      "tipo": "razao",
+      "qualidade": 0.6,
+      "fonte": "NASA POWER (T2M_RANGE)"
+    },
+    {
+      "chave": "temp_media",
+      "nome": "Temperatura média",
+      "unidade": "°C",
+      "dimensao": "ambiente",
+      "tipo": "gaussiana",
+      "tolerancia": 30,
+      "qualidade": 0.6,
+      "fonte": "NASA POWER (T2M)"
+    },
+    {
+      "chave": "ndvi",
+      "nome": "Cobertura vegetal (NDVI)",
+      "unidade": "índice",
+      "dimensao": "superficie",
+      "tipo": "menor_melhor",
+      "tolerancia": 0.15,
+      "qualidade": 0.8,
+      "fonte": "MODIS MOD13Q1 (NASA), via ORNL DAAC"
+    },
+    {
+      "chave": "declividade",
+      "nome": "Declividade mediana",
+      "unidade": "°",
+      "dimensao": "relevo",
+      "tipo": "gaussiana",
+      "tolerancia": 4,
+      "qualidade": 0.85,
+      "fonte": "SRTM 30 m (NASA/NGA), via OpenTopoData"
+    },
+    {
+      "chave": "rugosidade",
+      "nome": "Rugosidade (desvio-padrão da altitude em 1 km²)",
+      "unidade": "m",
+      "dimensao": "relevo",
+      "tipo": "gaussiana_log",
+      "tolerancia": 0.8,
+      "qualidade": 0.85,
+      "fonte": "SRTM 30 m (NASA/NGA), via OpenTopoData"
+    },
+    {
+      "chave": "litologia",
+      "nome": "Litologia principal",
+      "unidade": "categoria",
+      "dimensao": "geologia",
+      "tipo": "categorica",
+      "qualidade": 0.5,
+      "fonte": "Classificação qualitativa da equipe (verificar no SGB/CPRM e USGS)"
+    },
+    {
+      "chave": "feicoes",
+      "nome": "Feições geológicas",
+      "unidade": "conjunto",
+      "dimensao": "geologia",
+      "tipo": "conjunto",
+      "qualidade": 0.5,
+      "fonte": "Classificação qualitativa da equipe (verificar na literatura)"
+    }
+  ],
+  "dimensoes": {
+    "ambiente": "Ambiente e clima",
+    "superficie": "Superfície exposta",
+    "relevo": "Relevo e mobilidade",
+    "geologia": "Geologia"
+  },
+  "litologias": {
+    "basalto": "Basalto",
+    "vulcanica": "Outras rochas vulcânicas",
+    "brecha_impacto": "Rochas de impacto (brechas)",
+    "anortosito": "Anortosito",
+    "arenito_sedimentar": "Arenito e rochas sedimentares",
+    "dunas_eolicas": "Areia eólica (dunas)",
+    "evaporitos_salino": "Evaporitos e sais",
+    "cristalino": "Granito e gnaisse",
+    "quartzito": "Quartzito",
+    "carbonato": "Calcário",
+    "gelo": "Gelo",
+    "solo_espesso": "Solo espesso e intemperizado (sem rocha exposta)"
+  },
+  "compatibilidade": [
+    [
+      "basalto",
+      "vulcanica",
+      0.7
+    ],
+    [
+      "basalto",
+      "brecha_impacto",
+      0.3
+    ],
+    [
+      "basalto",
+      "anortosito",
+      0.3
+    ],
+    [
+      "vulcanica",
+      "anortosito",
+      0.2
+    ],
+    [
+      "brecha_impacto",
+      "anortosito",
+      0.5
+    ],
+    [
+      "arenito_sedimentar",
+      "dunas_eolicas",
+      0.6
+    ],
+    [
+      "arenito_sedimentar",
+      "evaporitos_salino",
+      0.5
+    ],
+    [
+      "arenito_sedimentar",
+      "quartzito",
+      0.5
+    ],
+    [
+      "arenito_sedimentar",
+      "carbonato",
+      0.3
+    ],
+    [
+      "dunas_eolicas",
+      "evaporitos_salino",
+      0.3
+    ],
+    [
+      "evaporitos_salino",
+      "carbonato",
+      0.4
+    ],
+    [
+      "cristalino",
+      "anortosito",
+      0.4
+    ],
+    [
+      "cristalino",
+      "quartzito",
+      0.3
+    ],
+    [
+      "cristalino",
+      "brecha_impacto",
+      0.2
+    ],
+    [
+      "brecha_impacto",
+      "arenito_sedimentar",
+      0.2
+    ]
+  ],
+  "feicoes": {
+    "dunas": "Dunas e areia eólica",
+    "cratera_impacto": "Cratera de impacto",
+    "lava_basalto": "Derrames de lava",
+    "cavernas": "Cavernas ou tubos",
+    "sal_evaporitos": "Sais e evaporitos",
+    "sedimentos_fluviais": "Sedimentos de água (rios, lagos, deltas)",
+    "gelo": "Gelo ou permafrost",
+    "ravinas_erosao": "Ravinas e canais de erosão",
+    "rocha_exposta": "Rocha exposta"
+  },
+  "objetivos": {
+    "geral": {
+      "nome": "Visão geral",
+      "pesos": {
+        "precip": 3,
+        "umidade": 2,
+        "amplitude": 1,
+        "temp_media": 1,
+        "ndvi": 3,
+        "declividade": 2,
+        "rugosidade": 2,
+        "litologia": 4,
+        "feicoes": 4
+      }
+    },
+    "mobilidade": {
+      "nome": "Mobilidade robótica",
+      "pesos": {
+        "precip": 1,
+        "umidade": 0,
+        "amplitude": 0,
+        "temp_media": 0,
+        "ndvi": 3,
+        "declividade": 5,
+        "rugosidade": 5,
+        "litologia": 1,
+        "feicoes": 2
+      }
+    },
+    "geologia": {
+      "nome": "Geologia e mineralogia",
+      "pesos": {
+        "precip": 1,
+        "umidade": 0,
+        "amplitude": 0,
+        "temp_media": 0,
+        "ndvi": 2,
+        "declividade": 1,
+        "rugosidade": 1,
+        "litologia": 5,
+        "feicoes": 5
+      }
+    },
+    "instrumentos": {
+      "nome": "Teste de instrumentos em ambiente extremo",
+      "pesos": {
+        "precip": 5,
+        "umidade": 4,
+        "amplitude": 3,
+        "temp_media": 2,
+        "ndvi": 3,
+        "declividade": 1,
+        "rugosidade": 1,
+        "litologia": 1,
+        "feicoes": 1
+      }
+    },
+    "habitabilidade": {
+      "nome": "Habitabilidade e astrobiologia",
+      "pesos": {
+        "precip": 4,
+        "umidade": 3,
+        "amplitude": 1,
+        "temp_media": 1,
+        "ndvi": 1,
+        "declividade": 0,
+        "rugosidade": 0,
+        "litologia": 3,
+        "feicoes": 4
+      }
+    }
+  },
+  "referencias": [
+    {
+      "id": "jezero",
+      "corpo": "marte",
+      "nome": "Cratera Jezero (Perseverance)",
+      "descricao": "Antigo lago com delta de rio; fundo com rochas ígneas e delta sedimentar.",
+      "valores": {
+        "precip": 0,
+        "umidade": 0,
+        "amplitude": 70,
+        "temp_media": -60,
+        "ndvi": 0,
+        "declividade": 4,
+        "rugosidade": 5,
+        "litologia": [
+          "arenito_sedimentar",
+          "basalto"
+        ],
+        "feicoes": [
+          "sedimentos_fluviais",
+          "cratera_impacto",
+          "rocha_exposta"
+        ]
+      }
+    },
+    {
+      "id": "gale",
+      "corpo": "marte",
+      "nome": "Cratera Gale e Monte Sharp (Curiosity)",
+      "descricao": "Camadas sedimentares de lagos antigos e dunas ativas (Bagnold).",
+      "valores": {
+        "precip": 0,
+        "umidade": 0,
+        "amplitude": 70,
+        "temp_media": -60,
+        "ndvi": 0,
+        "declividade": 8,
+        "rugosidade": 15,
+        "litologia": [
+          "arenito_sedimentar"
+        ],
+        "feicoes": [
+          "sedimentos_fluviais",
+          "dunas",
+          "rocha_exposta",
+          "cratera_impacto"
+        ]
+      }
+    },
+    {
+      "id": "meridiani",
+      "corpo": "marte",
+      "nome": "Meridiani Planum (Opportunity)",
+      "descricao": "Planície com rochas ricas em sulfatos, esférulas de hematita e pequenas crateras.",
+      "valores": {
+        "precip": 0,
+        "umidade": 0,
+        "amplitude": 70,
+        "temp_media": -60,
+        "ndvi": 0,
+        "declividade": 2,
+        "rugosidade": 2,
+        "litologia": [
+          "evaporitos_salino"
+        ],
+        "feicoes": [
+          "sal_evaporitos",
+          "dunas",
+          "cratera_impacto"
+        ]
+      }
+    },
+    {
+      "id": "tharsis",
+      "corpo": "marte",
+      "nome": "Planícies vulcânicas de Tharsis",
+      "descricao": "Derrames basálticos extensos e crateras de colapso que podem indicar tubos de lava.",
+      "valores": {
+        "precip": 0,
+        "umidade": 0,
+        "amplitude": 70,
+        "temp_media": -60,
+        "ndvi": 0,
+        "declividade": 3,
+        "rugosidade": 5,
+        "litologia": [
+          "basalto"
+        ],
+        "feicoes": [
+          "lava_basalto",
+          "cavernas",
+          "rocha_exposta"
+        ]
+      }
+    },
+    {
+      "id": "mare",
+      "corpo": "lua",
+      "nome": "Mare Tranquillitatis (Apollo 11)",
+      "descricao": "Mar lunar de basalto, plano e coberto de regolito e pequenas crateras.",
+      "valores": {
+        "precip": 0,
+        "umidade": 0,
+        "amplitude": 280,
+        "temp_media": null,
+        "ndvi": 0,
+        "declividade": 3,
+        "rugosidade": 3,
+        "litologia": [
+          "basalto"
+        ],
+        "feicoes": [
+          "lava_basalto",
+          "cratera_impacto"
+        ]
+      }
+    },
+    {
+      "id": "planaltos",
+      "corpo": "lua",
+      "nome": "Planaltos lunares (Apollo 16)",
+      "descricao": "Terrenos antigos e claros de anortosito, muito marcados por crateras e brechas.",
+      "valores": {
+        "precip": 0,
+        "umidade": 0,
+        "amplitude": 280,
+        "temp_media": null,
+        "ndvi": 0,
+        "declividade": 10,
+        "rugosidade": 25,
+        "litologia": [
+          "anortosito",
+          "brecha_impacto"
+        ],
+        "feicoes": [
+          "cratera_impacto",
+          "rocha_exposta"
+        ]
+      }
+    },
+    {
+      "id": "polo_sul",
+      "corpo": "lua",
+      "nome": "Polo Sul lunar (região Artemis)",
+      "descricao": "Crateras com sombras permanentes onde há gelo de água; relevo acidentado.",
+      "valores": {
+        "precip": 0,
+        "umidade": 0,
+        "amplitude": null,
+        "temp_media": null,
+        "ndvi": 0,
+        "declividade": 12,
+        "rugosidade": 30,
+        "litologia": [
+          "anortosito",
+          "brecha_impacto"
+        ],
+        "feicoes": [
+          "cratera_impacto",
+          "gelo",
+          "rocha_exposta"
+        ]
+      }
+    },
+    {
+      "id": "tubos_lua",
+      "corpo": "lua",
+      "nome": "Marius Hills (possíveis tubos de lava)",
+      "descricao": "Região vulcânica com um poço de colapso que pode dar acesso a um tubo de lava.",
+      "valores": {
+        "precip": 0,
+        "umidade": 0,
+        "amplitude": 280,
+        "temp_media": null,
+        "ndvi": 0,
+        "declividade": 4,
+        "rugosidade": 8,
+        "litologia": [
+          "basalto"
+        ],
+        "feicoes": [
+          "lava_basalto",
+          "cavernas"
+        ]
+      }
+    }
+  ],
+  "nao_reproduzivel": {
+    "marte": [
+      "Gravidade de 0,38 g",
+      "Pressão atmosférica perto de 0,6 kPa (menos de 1% da terrestre), atmosfera de CO₂",
+      "Radiação UV e cósmica sem campo magnético global",
+      "Temperaturas médias perto de −60 °C",
+      "Poeira oxidante (percloratos) em escala global"
+    ],
+    "lua": [
+      "Gravidade de 0,166 g",
+      "Vácuo (sem atmosfera)",
+      "Radiação solar e cósmica direta",
+      "Variação térmica de cerca de 280 °C entre dia e noite",
+      "Regolito afiado sem intemperismo por água ou ar",
+      "Dias e noites de cerca de 14 dias terrestres"
+    ]
+  }
+}

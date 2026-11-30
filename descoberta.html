@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Descoberta de candidatos com IA – AnalogBR</title>
+  <meta name="description" content="AI Planetary Analog Finder: busca de candidatos a análogos planetários no semiárido do Nordeste com PCA, K-Means, Isolation Forest e vizinho mais próximo.">
+  <link rel="stylesheet" href="css/estilo.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" integrity="sha384-cCVCZkAjYNxaYKbM8lsArLznDF/SvMFr1jcZrvOpSTCa0W40ZAdLzHCEulnUa5i7" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <span class="selo terra">AI Planetary Analog Finder</span><span class="selo">Analog Discovery Brazil</span><span class="selo st-hipotetico">Resultados = hipóteses</span>
+    <h1>Descoberta de candidatos no Nordeste</h1>
+    <p class="sub">A região de partida é o semiárido do Nordeste e o Maranhão (2° a 11° S, 35° a 46° O), dividida em <b id="n-cel"></b> células de 0,5° em terra. Para cada célula coletamos clima (NASA POWER), vegetação (MODIS NDVI) e relevo (SRTM). O sistema combina o índice explicável com técnicas simples de aprendizado de máquina não supervisionado, todas explicadas abaixo.</p>
+  </section>
+
+  <div class="layout-app">
+    <aside class="painel-lateral" aria-label="Configuração da busca">
+      <label>Corpo celeste</label>
+      <div class="alternar" role="group" aria-label="Corpo celeste">
+        <button type="button" data-corpo="marte" aria-pressed="true">Marte</button>
+        <button type="button" data-corpo="lua" class="lua" aria-pressed="false">Lua</button>
+      </div>
+      <label for="ref">Ambiente de referência</label>
+      <select id="ref"></select>
+      <label for="obj">Objetivo</label>
+      <select id="obj"></select>
+      <label for="ndvi-max">Excluir células com NDVI acima de <output id="ndvi-out">0,60</output></label>
+      <input type="range" id="ndvi-max" min="0.1" max="0.9" step="0.05" value="0.6">
+      <label><input type="checkbox" id="so-raros"> Só células raras (Isolation Forest)</label>
+      <label for="n-top">Quantidade de candidatos</label>
+      <select id="n-top"><option>10</option><option selected>15</option><option>30</option></select>
+      <p style="margin-top:1rem"><button class="botao pequeno" type="button" id="exportar">Exportar candidatos (CSV)</button></p>
+      <p><a class="botao sec pequeno" id="link-mapa" href="mapa.html">Ver no mapa</a></p>
+    </aside>
+    <section>
+      <div class="aviso-box"><b>Importante:</b> a geologia das células ainda não foi avaliada (aparece como “sem dado” e reduz a confiança). Uma célula bem pontuada é uma <b>hipótese para investigação</b>, não uma descoberta. Ela só muda de status depois de revisão de literatura, mapa geológico e visita de campo.</div>
+      <h2 style="margin-top:1rem">Candidatos priorizados</h2>
+      <div class="tabela-rolagem" style="max-height:520px">
+        <table id="tab-cand">
+          <thead><tr><th>#</th><th>Célula (lat, lon)</th><th>S</th><th>Confiança</th><th>Análogo conhecido mais parecido (IA)</th><th>Raridade regional</th><th>Grupo</th><th>Local do catálogo na célula</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="sub" style="font-size:.85rem"><b>S</b>: índice explicável para a referência escolhida (sem geologia). <b>Análogo mais parecido</b>: vizinho mais próximo entre os análogos estabelecidos no espaço padronizado das 7 variáveis físicas (quanto maior o %, mais perto). <b>Raridade</b>: quão incomum a célula é no Nordeste (Isolation Forest).</p>
+    </section>
+  </div>
+
+  <h2>Mapa de variáveis (PCA)</h2>
+  <p class="sub">A análise de componentes principais resume as 7 variáveis em 2 eixos. Pontos próximos têm ambientes parecidos. Os análogos estabelecidos aparecem como estrelas; os locais brasileiros do catálogo, como losangos.</p>
+  <div class="grade g2">
+    <div class="grafico" id="graf-pca" style="min-height:460px" role="img" aria-label="Gráfico PCA"></div>
+    <div>
+      <div class="tabela-rolagem"><table id="tab-cargas"></table></div>
+      <p class="sub" style="font-size:.85rem">Cargas: quanto cada variável pesa em cada eixo. Precipitação, declividade e rugosidade entram em escala logarítmica.</p>
+    </div>
+  </div>
+
+  <h2>Tipos de ambiente encontrados (K-Means)</h2>
+  <div class="tabela-rolagem"><table id="tab-clusters"></table></div>
+
+  <h2>Testes de consistência</h2>
+  <p class="sub">Com os pesos padrão (visão geral), verificamos se o índice se comporta como esperado. Esses testes não validam o índice; só mostram se ele não contradiz o que já se sabe.</p>
+  <div class="tabela-rolagem"><table id="tab-valid"></table></div>
+
+  <h2>Protocolo para transformar um candidato em análogo</h2>
+  <ol class="passos">
+    <li><b>Selecionar regiões candidatas</b> – feito: grade de 0,5° no Nordeste.</li>
+    <li><b>Obter dados ambientais</b> – feito: NASA POWER, MODIS NDVI e SRTM.</li>
+    <li><b>Definir a referência</b> – feito: 8 ambientes de Marte e da Lua.</li>
+    <li><b>Extrair variáveis comparáveis</b> – feito: 7 variáveis físicas por célula.</li>
+    <li><b>Calcular similaridade</b> – feito: índice explicável com pesos por objetivo.</li>
+    <li><b>Identificar regiões relevantes</b> – feito: ranking, PCA, grupos e raridade.</li>
+    <li><b>Comparar com análogos conhecidos</b> – feito: vizinho mais próximo entre análogos estabelecidos.</li>
+    <li><b>Investigar a literatura</b> – a fazer pela equipe (NASA ADS, SciELO, Google Acadêmico).</li>
+    <li><b>Verificar se a região já foi estudada como análogo</b> – a fazer; ausência na nossa base não prova novidade.</li>
+    <li><b>Classificar o grau de novidade</b> – estabelecido, estudos parciais, candidato ou hipotético.</li>
+    <li><b>Apresentar limitações e evidências</b> – ficha de cada local no índice e relatório exportável.</li>
+    <li><b>Propor estudos de campo</b> – com geólogos, unidades de conservação e comunidades locais.</li>
+  </ol>
+</main>
+<script type="module" src="js/layout.js"></script>
+<script type="module" src="js/pagina-descoberta.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AnalogBR – Análogos da Lua e de Marte no Brasil (NASA Space Apps 2026)</title>
+  <meta name="description" content="Mapa interativo, índice explicável de similaridade e descoberta de candidatos a análogos terrestres da Lua e de Marte, começando pelo Nordeste brasileiro.">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<main>
+  <section class="hero">
+    <span class="selo">NASA Space Apps Challenge 2026</span><span class="selo marte">Marte</span><span class="selo lua">Lua</span><span class="selo terra">Brasil</span>
+    <h1>AnalogBR: encontrar a Lua e Marte no Brasil – com dados, não com aparência</h1>
+    <p class="sub">Um protótipo que combina três ideias em uma ferramenta: um <b>mapa interativo</b>, um <b>índice explicável de similaridade</b> e um <b>mecanismo de descoberta de candidatos</b> com aprendizado de máquina. Começamos pelo semiárido do Nordeste e comparamos com 8 ambientes de referência de Marte e da Lua, usando dados reais e abertos da NASA.</p>
+    <p class="sub" style="font-size:.95rem">Escolha por onde começar:</p>
+    <p><a class="botao" href="indice.html?ref=jezero&obj=mobilidade">Marte: mobilidade de rover em Jezero</a> <a class="botao sec" href="indice.html?ref=mare&obj=geologia">Lua: geologia de um mar basáltico</a> <a class="botao sec" href="mapa.html">Abrir o mapa</a></p>
+    <div class="indicadores" id="indicadores"></div>
+  </section>
+
+  <h2>O problema</h2>
+  <div class="grade g3">
+    <div class="cartao"><h3>Por que análogos?</h3><p>Antes de mandar rovers, brocas e astronautas, a NASA e outras agências testam equipamentos e treinam equipes em lugares da Terra parecidos com a Lua e Marte, como o Atacama, o Havaí e o Ártico canadense.</p></div>
+    <div class="cartao"><h3>Qual a limitação atual?</h3><p>Os análogos conhecidos ficam concentrados em poucos países. A escolha costuma partir da experiência de especialistas e da aparência, e raramente de uma busca sistemática e explicável com dados de satélite.</p></div>
+    <div class="cartao"><h3>Parecido não é igual</h3><p>Um lugar pode parecer marciano em uma foto e ser muito diferente em clima, química ou processo geológico. Por isso medimos a semelhança <b>por variável</b>, mostramos a incerteza e listamos o que a Terra não consegue reproduzir.</p></div>
+  </div>
+
+  <h2>Três abordagens, um projeto</h2>
+  <div class="grade g3">
+    <a class="cartao destaque" href="descoberta.html" style="text-decoration:none;color:inherit"><span class="selo marte">1</span><h3>AI Planetary Analog Finder</h3><p>Coleta clima, vegetação e relevo para 325 células do Nordeste e usa PCA, K-Means, Isolation Forest e vizinho mais próximo para sugerir candidatos e compará-los com análogos já estabelecidos.</p></a>
+    <a class="cartao" href="indice.html" style="text-decoration:none;color:inherit"><span class="selo marte">2</span><h3>Moon and Mars Similarity Index</h3><p>Pontuação de 0 a 100 com pesos por objetivo (mobilidade, geologia, instrumentos, habitabilidade), notas por dimensão, confiança dos dados, análise de sensibilidade e relatório exportável.</p></a>
+    <a class="cartao" href="mapa.html" style="text-decoration:none;color:inherit"><span class="selo marte">3</span><h3>Analog Discovery Brazil</h3><p>Catálogo de 18 locais brasileiros (dunas, crateras de impacto, basaltos, cavernas, lagoas salinas, áreas de desertificação), cada um com fato documentado, hipótese e limitação.</p></a>
+  </div>
+
+  <h2>Destaques da análise</h2>
+  <div class="grade g3" id="destaques"></div>
+
+  <h2>Como diferenciamos as afirmações</h2>
+  <div class="legenda-evid">
+    <span class="selo st-estabelecido">Fato documentado / análogo estabelecido</span>
+    <span class="selo st-parcial">Estudos parciais</span>
+    <span class="selo st-candidato">Candidato (proposta da equipe)</span>
+    <span class="selo st-hipotetico">Hipotético – não validado</span>
+    <span class="selo st-controle">Limitação / controle negativo</span>
+  </div>
+  <div class="info-box"><b>Testar tecnologia ≠ construir uma base.</b> Um bom análogo terrestre serve para testar equipamentos, treinar equipes e estudar processos. A escolha de um local para uma base na Lua ou em Marte depende de outros fatores (gelo acessível, energia solar, comunicação, segurança) que só podem ser avaliados com dados do próprio corpo celeste.</div>
+</main>
+<script type="module" src="js/layout.js"></script>
+<script type="module" src="js/pagina-inicio.js"></script>
+</body>
+</html>

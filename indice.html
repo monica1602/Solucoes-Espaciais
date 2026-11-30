@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Índice de Similaridade Planetária – AnalogBR</title>
+  <meta name="description" content="Índice explicável que compara locais terrestres com ambientes de referência da Lua e de Marte, com pesos ajustáveis, incerteza e relatório.">
+  <link rel="stylesheet" href="css/estilo.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" integrity="sha384-cCVCZkAjYNxaYKbM8lsArLznDF/SvMFr1jcZrvOpSTCa0W40ZAdLzHCEulnUa5i7" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <span class="selo terra">Moon and Mars Similarity Index</span><span class="selo aviso">Metodologia proposta, não validada</span>
+    <h1>Índice de Similaridade Planetária</h1>
+    <p class="sub">Escolha um ambiente da Lua ou de Marte, defina o objetivo do teste e ajuste os pesos. O índice compara cada local terrestre variável por variável, mostra o que aproxima e o que afasta, e indica a confiança dos dados.</p>
+  </section>
+
+  <div class="layout-app">
+    <aside class="painel-lateral" aria-label="Configuração do índice">
+      <label>Corpo celeste</label>
+      <div class="alternar" role="group" aria-label="Corpo celeste">
+        <button type="button" data-corpo="marte" aria-pressed="true">Marte</button>
+        <button type="button" data-corpo="lua" class="lua" aria-pressed="false">Lua</button>
+      </div>
+      <label for="ref">Ambiente de referência</label>
+      <select id="ref"></select>
+      <p id="ref-desc" class="sub" style="font-size:.85rem;margin:.3rem 0"></p>
+      <label for="obj">Objetivo do teste</label>
+      <select id="obj"></select>
+      <h3 style="margin:1rem 0 .2rem;font-size:1rem">Pesos (0 = ignorar)</h3>
+      <div id="pesos"></div>
+      <label for="filtro">Mostrar</label>
+      <select id="filtro">
+        <option value="todos">Todos os locais</option>
+        <option value="brasil">Só o Brasil</option>
+        <option value="estabelecido">Só análogos estabelecidos</option>
+      </select>
+      <p style="margin-top:1rem"><a class="botao sec pequeno" id="link-mapa" href="mapa.html">Ver no mapa</a> <a class="botao sec pequeno" id="link-desc" href="descoberta.html">Descoberta com IA</a></p>
+    </aside>
+
+    <section>
+      <div class="aviso-box"><b>Como ler:</b> S vai de 0 a 100 e mede a semelhança <b>nas variáveis escolhidas</b>, não a adequação para construir uma base. A faixa P10–P90 mostra quanto S muda quando os pesos variam ±50%. Nenhum local terrestre reproduz integralmente a Lua ou Marte.</div>
+      <div class="tabela-rolagem" style="max-height:460px">
+        <table id="tabela">
+          <thead><tr><th>#</th><th>Local</th><th>Status</th><th>S</th><th>Faixa P10–P90</th><th>Ambiente</th><th>Superfície</th><th>Relevo</th><th>Geologia</th><th>Confiança</th><th><span class="sr">Comparar</span>Comparar</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="sub" style="font-size:.85rem">Clique no nome de um local para abrir a ficha. Marque até 3 locais em “Comparar”.</p>
+
+      <h2 id="titulo-ficha">Ficha do local</h2>
+      <div class="grade g2">
+        <div class="ficha" id="ficha" aria-live="polite"></div>
+        <div class="grafico" id="graf-contrib" role="img" aria-label="Contribuição de cada variável para o índice"></div>
+      </div>
+      <p class="nao-imprimir"><button class="botao" id="exportar" type="button">Exportar relatório (Markdown)</button> <button class="botao sec" id="imprimir" type="button">Imprimir ou salvar em PDF</button></p>
+
+      <h2>Comparação entre locais</h2>
+      <div class="grade g2">
+        <div class="grafico" id="graf-radar" role="img" aria-label="Comparação por dimensão"></div>
+        <div class="tabela-rolagem"><table id="tab-comp"></table></div>
+      </div>
+    </section>
+  </div>
+</main>
+<script type="module" src="js/layout.js"></script>
+<script type="module" src="js/pagina-indice.js"></script>
+</body>
+</html>

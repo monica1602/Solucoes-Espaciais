@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dados e método – AnalogBR</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<main>
+  <section class="hero">
+    <span class="selo">Transparência</span>
+    <h1>Dados, método e limitações</h1>
+    <p class="sub">Tudo o que o site calcula pode ser refeito a partir dos scripts em <code>analise/</code>. Esta página explica de onde vêm os dados, como o índice é calculado, o que a IA faz e onde ela pode errar.</p>
+  </section>
+
+  <h2>1. Fontes de dados (todas abertas)</h2>
+  <div class="tabela-rolagem"><table id="tab-fontes"></table></div>
+  <p><small>Dados de clima: climatologia NASA POWER 2001–2020. NDVI: médias de compostos MODIS de 16 dias (abril e outubro de 2023) em uma janela de cerca de 1 km. Relevo: 25 pontos SRTM com espaçamento de 250 m ao redor de cada local ou célula.</small></p>
+
+  <h2>2. Grade de descoberta</h2>
+  <p id="grade-txt"></p>
+
+  <h2>3. Índice de Similaridade Planetária</h2>
+  <p>Para cada variável <i>i</i>, calculamos uma similaridade <i>s<sub>i</sub></i> entre 0 e 1 comparando o valor terrestre <i>x<sub>i</sub></i> com o valor de referência <i>r<sub>i</sub></i>. O índice é a média ponderada:</p>
+  <p class="formula">S = 100 × Σ(w<sub>i</sub> · s<sub>i</sub>) / Σ(w<sub>i</sub>)</p>
+  <div class="tabela-rolagem"><table>
+    <thead><tr><th>Tipo de variável</th><th>Fórmula de <i>s<sub>i</sub></i></th><th>Usada em</th></tr></thead>
+    <tbody>
+      <tr><td>Menor é melhor</td><td>exp(−max(0, x − r) / τ)</td><td>Precipitação, umidade, NDVI</td></tr>
+      <tr><td>Gaussiana</td><td>exp(−½ ((x − r) / τ)²)</td><td>Temperatura, declividade</td></tr>
+      <tr><td>Gaussiana logarítmica</td><td>exp(−½ ((ln(1+x) − ln(1+r)) / τ)²)</td><td>Rugosidade</td></tr>
+      <tr><td>Razão</td><td>min(x, r) / max(x, r)</td><td>Amplitude térmica</td></tr>
+      <tr><td>Categórica</td><td>1 se igual; tabela de compatibilidade (0–0,7) se parecida; 0 caso contrário</td><td>Litologia</td></tr>
+      <tr><td>Conjunto</td><td>fração das feições da referência presentes no local</td><td>Feições geológicas</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>Dados ausentes</b> não contam como zero: a variável sai do numerador e do denominador, e a confiança cai.</li>
+    <li><b>Confiança</b> = média da qualidade das fontes das variáveis usadas, ponderada pelos pesos, dividida pelo total de pesos possíveis.</li>
+    <li><b>Sensibilidade</b>: 200 sorteios multiplicando cada peso por um fator entre 0,5 e 1,5; mostramos o intervalo P10–P90.</li>
+    <li><b>Pesos por objetivo</b>: mobilidade valoriza relevo e superfície; geologia valoriza litologia e feições; instrumentos valoriza clima seco e pouca vegetação; habitabilidade valoriza aridez e ambiente extremo.</li>
+  </ul>
+  <div class="aviso-box">O índice é uma <b>proposta metodológica da equipe</b>, não um índice científico validado. Os valores de referência de Marte e da Lua são perfis simplificados (ordens de grandeza) e devem ser revisados com dados MOLA/HiRISE/CRISM (Marte) e LOLA/LROC (Lua).</div>
+
+  <h2>4. Variáveis e pesos</h2>
+  <div class="tabela-rolagem"><table id="tab-vars"></table></div>
+
+  <h2>5. Mecanismo de descoberta (IA explicável)</h2>
+  <ol>
+    <li><b>Padronização</b>: logaritmo em precipitação, declividade e rugosidade; depois média 0 e desvio 1 (StandardScaler).</li>
+    <li><b>PCA</b> (2 componentes) para visualizar a grade e os análogos no mesmo plano.</li>
+    <li><b>K-Means</b> (5 grupos) para descrever tipos de ambiente da região.</li>
+    <li><b>Isolation Forest</b> (5% de contaminação) para destacar células raras na região – raridade não é semelhança com Marte, é só um sinal para olhar com atenção.</li>
+    <li><b>Vizinho mais próximo</b>: para cada célula, qual análogo estabelecido (Atacama, MDRS, Haughton…) é mais parecido no espaço padronizado.</li>
+    <li><b>Índice</b> calculado no navegador com a referência e o objetivo escolhidos. Litologia e feições das células são desconhecidas e ficam de fora, o que reduz a confiança.</li>
+  </ol>
+  <p>Por que não usamos aprendizado supervisionado? Existem poucos análogos rotulados e eles estão em contextos muito diferentes; um classificador aprenderia “ser do Atacama”, não “ser parecido com Marte”.</p>
+
+  <h2>6. Testes de consistência</h2>
+  <p>Um bom índice deve colocar o <b>controle negativo</b> (floresta amazônica de terra firme) perto do fim do ranking e os <b>análogos estabelecidos</b> acima da média brasileira.</p>
+  <div class="tabela-rolagem"><table id="tab-valid"></table></div>
+
+  <h2>7. Limitações</h2>
+  <div class="grade g3">
+    <div class="cartao"><h3>Dados</h3><p>Resolução de 0,5° na grade (~55 km). Clima de reanálise, não de estação local. Litologia e feições do catálogo são classificações qualitativas a verificar no SGB/CPRM, USGS e na literatura.</p></div>
+    <div class="cartao"><h3>Ciência</h3><p>Semelhança de variáveis não implica semelhança de processos. Nenhum local da Terra reproduz gravidade, atmosfera, radiação ou temperaturas da Lua e de Marte.</p></div>
+    <div class="cartao"><h3>Descoberta</h3><p>A ausência de um local em uma base de dados não prova que ele seja inédito. Toda célula é uma hipótese até revisão bibliográfica, imagens de alta resolução e trabalho de campo.</p></div>
+  </div>
+  <h3>Condições que a Terra não reproduz</h3>
+  <div class="grade" id="nao-rep"></div>
+
+  <h2>8. Arquitetura</h2>
+  <pre class="arquitetura">analise/catalogo.py  → catálogo de locais e grade
+analise/coletar.py   → NASA POWER + MODIS + SRTM → dados/brutos/*.csv (cache em dados/cache/)
+analise/modelo.py    → PCA, K-Means, Isolation Forest, índice → js/dados.js + dados/resultados/*.csv
+js/motor.js          → índice, sensibilidade, explicação e relatório (no navegador)
+*.html + js/pagina-*.js → mapa (Leaflet), gráficos (Plotly), páginas estáticas no GitHub Pages</pre>
+</main>
+<script type="module" src="js/layout.js"></script>
+<script type="module" src="js/pagina-metodo.js"></script>
+</body>
+</html>

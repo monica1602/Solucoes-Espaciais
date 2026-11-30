@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apresentação (pitch de 5 minutos) – AnalogBR</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<main>
+  <section class="hero">
+    <span class="selo">Roteiro do pitch</span>
+    <h1>Apresentação em 5 minutos</h1>
+    <p class="sub">Roteiro sugerido para a demonstração ao vivo. Cada bloco indica o tempo, o que dizer e qual página abrir.</p>
+  </section>
+
+  <section class="slide"><span class="tempo">0:00 – 0:30 · Problema</span>
+    <h2>Testar na Terra antes de ir à Lua e a Marte</h2>
+    <p>Rovers, brocas e astronautas são testados em lugares da Terra parecidos com a Lua e Marte. Mas esses lugares ficam concentrados em poucos países e a escolha costuma ser feita pela aparência e pela experiência de especialistas.</p>
+    <p><b>Pergunta:</b> existe no Brasil algum lugar útil para esses testes – e como medir isso com dados, de forma explicável?</p>
+  </section>
+
+  <section class="slide"><span class="tempo">0:30 – 1:00 · Solução</span>
+    <h2>AnalogBR: três ferramentas em uma</h2>
+    <ul><li><b>Mapa interativo</b> com locais brasileiros, análogos internacionais e uma grade de 325 células do Nordeste.</li>
+      <li><b>Índice explicável</b> de 0 a 100 por referência (Jezero, Gale, Meridiani, Tharsis, mares e planaltos lunares, polo sul, tubos de lava) e por objetivo de teste.</li>
+      <li><b>Descoberta com IA</b> (PCA, K-Means, Isolation Forest) para sugerir células candidatas e compará-las com análogos conhecidos.</li></ul>
+  </section>
+
+  <section class="slide"><span class="tempo">1:00 – 2:30 · Demonstração 1: índice</span>
+    <h2>Lençóis Maranhenses × Jezero, objetivo mobilidade</h2>
+    <p>Abra <a href="indice.html?ref=jezero&obj=mobilidade&local=lencois">o índice com esse caso</a>. Mostre a nota geral, a faixa P10–P90, o gráfico de contribuições e o que afasta o local de Marte (chuva e umidade). Mude o objetivo para <b>geologia</b> e veja o ranking mudar.</p>
+    <p>Depois troque para a Lua, <a href="indice.html?ref=mare&obj=geologia">mar basáltico</a>: os basaltos do Sul (Domo de Vargeão, Cerro do Jarau) sobem no ranking.</p>
+  </section>
+
+  <section class="slide"><span class="tempo">2:30 – 3:30 · Demonstração 2: descoberta</span>
+    <h2>Onde procurar no Nordeste?</h2>
+    <p>Abra a <a href="descoberta.html?ref=jezero&obj=instrumentos">descoberta</a>. Mostre as células mais bem pontuadas, o análogo estabelecido mais próximo de cada uma e o gráfico PCA. Clique em uma célula para vê-la no <a href="mapa.html">mapa</a>.</p>
+    <p><b>Mensagem-chave:</b> são hipóteses para investigar, não análogos confirmados.</p>
+  </section>
+
+  <section class="slide"><span class="tempo">3:30 – 4:15 · Rigor científico</span>
+    <h2>Como sabemos que o índice não é aleatório?</h2>
+    <p>Na página <a href="metodo.html">Dados e método</a>: o controle negativo (floresta amazônica) fica entre os últimos colocados em todas as referências, e os análogos estabelecidos têm nota média maior que os locais brasileiros. Mostre também a lista do que a Terra não reproduz.</p>
+  </section>
+
+  <section class="slide"><span class="tempo">4:15 – 5:00 · Impacto e próximos passos</span>
+    <h2>Do protótipo ao campo</h2>
+    <ul><li>Ampliar a grade para todo o Brasil e adicionar dados de mineralogia (ASTER, EMIT) e radar.</li>
+      <li>Validar os candidatos com revisão bibliográfica, imagens de alta resolução e especialistas.</li>
+      <li>Usar a ferramenta em escolas e universidades para ensinar ciência planetária com dados abertos.</li></ul>
+    <p><b>Frase final:</b> “Não encontramos Marte no Brasil – encontramos uma forma transparente de procurar onde vale a pena testar.”</p>
+  </section>
+
+  <h2>Perguntas difíceis que os avaliadores podem fazer</h2>
+  <div class="tabela-rolagem"><table>
+    <thead><tr><th>Pergunta</th><th>Resposta curta</th></tr></thead>
+    <tbody>
+      <tr><td>Como vocês validaram o índice?</td><td>Com controle negativo e comparação com análogos estabelecidos; ainda falta validação por especialistas e em campo.</td></tr>
+      <tr><td>Por que o Brasil, se é úmido?</td><td>Porque um análogo não precisa ser perfeito: basta ser útil para um teste específico (mobilidade em areia, basaltos, crateras de impacto).</td></tr>
+      <tr><td>A IA “descobriu” novos análogos?</td><td>Não. Ela prioriza áreas para investigar. Confirmar exige literatura, imagens e trabalho de campo.</td></tr>
+      <tr><td>Os pesos não são arbitrários?</td><td>São escolhas explícitas e ajustáveis; a faixa de sensibilidade mostra quanto a nota muda se os pesos variarem ±50%.</td></tr>
+      <tr><td>Por que não usaram aprendizado supervisionado?</td><td>Há poucos análogos rotulados e em contextos muito diferentes; o modelo aprenderia a geografia, não a semelhança.</td></tr>
+    </tbody>
+  </table></div>
+</main>
+<script type="module" src="js/layout.js"></script>
+</body>
+</html>
