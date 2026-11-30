@@ -39,6 +39,20 @@ export function lerEstado() {
   const obj = CONFIG.objetivos[p.get('obj')] ? p.get('obj') : 'geral';
   return { ref, obj, local: p.get('local') };
 }
+export function pesosDaUrl(obj) {
+  const w = new URLSearchParams(location.search).get('w')?.split(',').map(Number);
+  if (w?.length === VARIAVEIS.length && w.every((x) => Number.isInteger(x) && x >= 0 && x <= 5)) {
+    return { pesos: Object.fromEntries(VARIAVEIS.map((v, i) => [v.chave, w[i]])), personalizado: true };
+  }
+  return { pesos: { ...CONFIG.objetivos[obj].pesos }, personalizado: false };
+}
+export const codificarPesos = (pesos) => VARIAVEIS.map((v) => pesos[v.chave] ?? 0).join(',');
+export function consulta(estado, pesos, personalizado, extra = {}) {
+  const p = new URLSearchParams({ ref: estado.ref, obj: estado.obj });
+  if (personalizado) p.set('w', codificarPesos(pesos));
+  for (const [k, v] of Object.entries(extra)) p.set(k, v);
+  return `?${p}`;
+}
 export function gravarEstado(estado) {
   const p = new URLSearchParams(location.search);
   for (const [k, v] of Object.entries(estado)) (v ? p.set(k, v) : p.delete(k));

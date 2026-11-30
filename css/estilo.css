@@ -47,9 +47,9 @@ h2 { font-size: 1.5rem; margin-top: 2.4rem; border-left: 4px solid var(--marte);
 .botao { display: inline-block; background: var(--marte); color: #1a0b03; padding: .6rem 1.1rem; border-radius: 10px; font-weight: 700; text-decoration: none; border: 0; cursor: pointer; font-size: 1rem; }
 .botao.sec { background: transparent; color: var(--texto); border: 1px solid var(--borda); }
 .botao.pequeno { padding: .35rem .7rem; font-size: .88rem; }
-.grade { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-.grade.g3 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-.grade.g2 { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+.grade { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
+.grade.g3 { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+.grade.g2 { grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); }
 .cartao { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); padding: 1.1rem; }
 .cartao h3 { margin-top: 0; }
 .cartao.destaque { border-color: var(--marte); box-shadow: 0 0 0 1px var(--marte) inset; }

@@ -1,7 +1,7 @@
 import { pontuar } from './motor.js';
 import {
   CONFIG, LOCAIS, CELULAS, IA, META, VARIAVEIS, COMPAT, REF_POR_ID, LOCAL_POR_ID, NOME_VAR, STATUS,
-  fmt, esc, lerEstado, gravarEstado, opcoesReferencia, PLOTLY_LAYOUT, PLOTLY_CFG, baixar,
+  fmt, esc, lerEstado, gravarEstado, opcoesReferencia, PLOTLY_LAYOUT, PLOTLY_CFG, baixar, pesosDaUrl, codificarPesos, consulta,
 } from './comum.js';
 import { VALIDACAO } from './dados.js';
 
@@ -9,7 +9,8 @@ const estado = lerEstado();
 const celulaInicial = new URLSearchParams(location.search).get('celula');
 const $ = (s) => document.querySelector(s);
 const ref = () => REF_POR_ID[estado.ref];
-const pesos = () => CONFIG.objetivos[estado.obj].pesos;
+let { pesos: pesosAtuais, personalizado } = pesosDaUrl(estado.obj);
+const pesos = () => pesosAtuais;
 const CORES_GRUPO = ['#f2793d', '#38c6a8', '#c9d3e6', '#c084fc', '#fbbf24', '#60a5fa'];
 const meio = META.grade.passo / 2;
 let candidatos = [];
@@ -28,18 +29,22 @@ function descreverGrupo(g) {
 }
 
 function atualizar() {
-  gravarEstado({ ref: estado.ref, obj: estado.obj, local: null });
+  gravarEstado({ ref: estado.ref, obj: estado.obj, local: null, w: personalizado ? codificarPesos(pesosAtuais) : null });
   const ndviMax = Number($('#ndvi-max').value);
   $('#ndvi-out').value = fmt(ndviMax, 2);
   candidatos = CELULAS
-    .filter((c) => (c.ndvi ?? 0) <= ndviMax && (!$('#so-raros').checked || c.anomalo))
+    .filter((c) => c.ndvi !== null && c.ndvi !== undefined && c.ndvi <= ndviMax && (!$('#so-raros').checked || c.anomalo))
     .map((c) => ({ c, ...pontuar(c, ref(), pesos(), VARIAVEIS, COMPAT) }))
     .sort((a, b) => b.S - a.S)
     .slice(0, Number($('#n-top').value));
-  $('#tab-cand tbody').innerHTML = candidatos.map((x, i) => {
+  const linhas = candidatos.map((x, i) => [x, i + 1]);
+  const pedida = CELULAS.find((c) => c.id === celulaInicial);
+  if (pedida && !candidatos.some((x) => x.c.id === celulaInicial)) linhas.push([{ c: pedida, ...pontuar(pedida, ref(), pesos(), VARIAVEIS, COMPAT) }, null]);
+  $('#tab-cand tbody').innerHTML = linhas.map(([x, pos]) => {
     const locais = naCelula(x.c);
-    return `<tr${x.c.id === celulaInicial ? ' class="sel"' : ''}><td class="n">${i + 1}</td>
-      <td>${esc(x.c.id)} <small>(${fmt(x.c.lat, 2)}°, ${fmt(x.c.lon, 2)}°)</small><br><small>chuva ${fmt(x.c.precip, 0)} mm · NDVI ${fmt(x.c.ndvi, 2)} · rug. ${fmt(x.c.rugosidade)} m</small></td>
+    const fora = pos === null ? '<br><small style="color:var(--marte)">Aberta pelo mapa; fora dos candidatos com os filtros atuais.</small>' : '';
+    return `<tr${x.c.id === celulaInicial ? ' class="sel"' : ''}><td class="n">${pos ?? '—'}</td>
+      <td>${esc(x.c.id)} <a href="mapa.html${consulta(estado, pesosAtuais, personalizado, { celula: x.c.id })}">mapa</a>${fora} <small>(${fmt(x.c.lat, 2)}°, ${fmt(x.c.lon, 2)}°)</small><br><small>chuva ${fmt(x.c.precip, 0)} mm · NDVI ${fmt(x.c.ndvi, 2)} · rug. ${fmt(x.c.rugosidade)} m</small></td>
       <td class="n"><b>${fmt(x.S)}</b></td><td class="n">${fmt(x.confianca, 0)}%</td>
       <td>${esc(LOCAL_POR_ID[x.c.vizinho].nome)} <small>(${fmt(proximidade(x.c.dist_vizinho), 0)}%)</small></td>
       <td class="n">${fmt(x.c.raridade * 100, 0)}%${x.c.anomalo ? ' <span class="selo st-hipotetico">rara</span>' : ''}</td>
@@ -47,7 +52,7 @@ function atualizar() {
       <td>${locais.length ? locais.map((l) => `${esc(l.nome)} <small>(${STATUS[l.status]})</small>`).join('<br>') : '<small>nenhum</small>'}</td></tr>`;
   }).join('') || '<tr><td colspan="8">Nenhuma célula atende aos filtros.</td></tr>';
   pca();
-  $('#link-mapa').href = `mapa.html?ref=${estado.ref}&obj=${estado.obj}`;
+  $('#link-mapa').href = `mapa.html${consulta(estado, pesosAtuais, personalizado)}`;
 }
 
 function pca() {
@@ -82,7 +87,7 @@ function tabelasFixas() {
 function controles() {
   document.querySelectorAll('[data-corpo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.corpo === ref().corpo)));
   opcoesReferencia($('#ref'), ref().corpo, estado.ref);
-  $('#obj').innerHTML = Object.entries(CONFIG.objetivos).map(([k, o]) => `<option value="${k}"${k === estado.obj ? ' selected' : ''}>${esc(o.nome)}</option>`).join('');
+  $('#obj').innerHTML = Object.entries(CONFIG.objetivos).map(([k, o]) => `<option value="${k}"${k === estado.obj ? ' selected' : ''}>${esc(o.nome)}${k === estado.obj && personalizado ? ' (pesos personalizados)' : ''}</option>`).join('');
 }
 
 document.querySelectorAll('[data-corpo]').forEach((b) => b.addEventListener('click', () => {
@@ -91,7 +96,7 @@ document.querySelectorAll('[data-corpo]').forEach((b) => b.addEventListener('cli
   controles(); atualizar();
 }));
 $('#ref').addEventListener('change', (e) => { estado.ref = e.target.value; atualizar(); });
-$('#obj').addEventListener('change', (e) => { estado.obj = e.target.value; atualizar(); });
+$('#obj').addEventListener('change', (e) => { estado.obj = e.target.value; pesosAtuais = { ...CONFIG.objetivos[estado.obj].pesos }; personalizado = false; controles(); atualizar(); });
 ['#ndvi-max', '#so-raros', '#n-top'].forEach((s) => $(s).addEventListener('input', atualizar));
 $('#exportar').addEventListener('click', () => {
   const cab = ['celula', 'lat', 'lon', 'S', 'confianca', 'analogo_mais_parecido', 'proximidade', 'raridade', 'grupo', 'status', ...IA.variaveis];

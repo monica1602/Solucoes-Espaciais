@@ -1,11 +1,11 @@
 import { pontuar, sensibilidade, ranking, explicar, relatorioMarkdown, classeNota } from './motor.js';
 import {
   CONFIG, LOCAIS, VARIAVEIS, COMPAT, REF_POR_ID, LOCAL_POR_ID, NOME_VAR, fmt, esc, seloStatus, nomeCorpo,
-  valorLegivel, lerEstado, gravarEstado, opcoesReferencia, PLOTLY_LAYOUT, PLOTLY_CFG, baixar,
+  valorLegivel, lerEstado, gravarEstado, pesosDaUrl, codificarPesos, consulta, opcoesReferencia, PLOTLY_LAYOUT, PLOTLY_CFG, baixar,
 } from './comum.js';
 
 const estado = lerEstado();
-let pesos = { ...CONFIG.objetivos[estado.obj].pesos };
+let { pesos, personalizado } = pesosDaUrl(estado.obj);
 let selecionado = LOCAL_POR_ID[estado.local] ? estado.local : null;
 const comparar = new Set();
 const $ = (s) => document.querySelector(s);
@@ -24,7 +24,11 @@ function montarControles() {
     return `<label for="w-${v.chave}">${esc(v.nome)}${na ? ' <small>(não se aplica)</small>' : ''}</label>
       <div class="peso"><input type="range" id="w-${v.chave}" min="0" max="5" step="1" value="${pesos[v.chave]}" data-chave="${v.chave}"${na ? ' disabled' : ''}><output for="w-${v.chave}">${pesos[v.chave]}</output></div>`;
   }).join('');
-  const q = `?ref=${estado.ref}&obj=${estado.obj}`;
+  atualizarLinks();
+}
+
+function atualizarLinks() {
+  const q = consulta(estado, pesos, personalizado);
   $('#link-mapa').href = `mapa.html${q}`;
   $('#link-desc').href = `descoberta.html${q}`;
 }
@@ -39,9 +43,10 @@ function filtrar(lista) {
 const barra = (x) => (x === undefined ? '<td class="n">—</td>' : `<td class="n" title="${fmt(x)}"><div class="barra-s"><i style="width:${x}%"></i></div><small>${fmt(x, 0)}</small></td>`);
 
 function atualizar() {
-  gravarEstado({ ref: estado.ref, obj: estado.obj, local: selecionado });
+  gravarEstado({ ref: estado.ref, obj: estado.obj, local: selecionado, w: personalizado ? codificarPesos(pesos) : null });
+  atualizarLinks();
   const r = ranking(filtrar(LOCAIS), ref(), pesos, VARIAVEIS, COMPAT);
-  if (!selecionado || !r.some((x) => x.local.id === selecionado)) selecionado = r.find((x) => x.local.pais === 'Brasil')?.local.id ?? r[0]?.local.id;
+  if (r.length && !r.some((x) => x.local.id === selecionado)) selecionado = r.find((x) => x.local.pais === 'Brasil')?.local.id ?? r[0].local.id;
   $('#tabela tbody').innerHTML = r.map((x, i) => {
     const f = sensibilidade(x.local, ref(), pesos, VARIAVEIS, COMPAT, 100);
     return `<tr class="${x.local.id === selecionado ? 'sel' : ''}">
@@ -54,7 +59,7 @@ function atualizar() {
       <td class="n">${fmt(x.confianca, 0)}%</td>
       <td class="n"><input type="checkbox" data-comp="${x.local.id}" aria-label="Comparar ${esc(x.local.nome)}"${comparar.has(x.local.id) ? ' checked' : ''}></td>
     </tr>`;
-  }).join('');
+  }).join('') || '<tr><td colspan="11">Nenhum local pode ser pontuado com os pesos atuais.</td></tr>';
   ficha();
   comparacao();
 }
@@ -63,6 +68,14 @@ function ficha() {
   const local = LOCAL_POR_ID[selecionado];
   if (!local) return;
   const res = pontuar(local, ref(), pesos, VARIAVEIS, COMPAT);
+  if (res.S === null) {
+    $('#ficha').innerHTML = `<h3>${esc(local.nome)}</h3><p class="aviso-box">Nenhuma variável com peso maior que zero se aplica a esta referência. Aumente algum peso para calcular o índice.</p>`;
+    Plotly.react('graf-contrib', [], PLOTLY_LAYOUT, PLOTLY_CFG);
+    $('#exportar').disabled = true;
+    $('#exportar').onclick = null;
+    return;
+  }
+  $('#exportar').disabled = false;
   const faixa = sensibilidade(local, ref(), pesos, VARIAVEIS, COMPAT);
   const ex = explicar(res, VARIAVEIS);
   const nr = CONFIG.nao_reproduzivel[ref().corpo];
@@ -99,12 +112,15 @@ function ficha() {
 }
 
 function comparacao() {
-  const ids = comparar.size ? [...comparar] : [selecionado];
+  const ids = (comparar.size ? [...comparar] : [selecionado]).filter((id) => LOCAL_POR_ID[id]);
+  if (!ids.length) { Plotly.react('graf-radar', [], PLOTLY_LAYOUT, PLOTLY_CFG); $('#tab-comp').innerHTML = ''; return; }
   const res = ids.map((id) => ({ local: LOCAL_POR_ID[id], ...pontuar(LOCAL_POR_ID[id], ref(), pesos, VARIAVEIS, COMPAT) }));
+  const dims = DIMS.filter((d) => res.some((r) => r.dimensoes[d] !== undefined));
+  if (!dims.length) { Plotly.react('graf-radar', [], PLOTLY_LAYOUT, PLOTLY_CFG); $('#tab-comp').innerHTML = ''; return; }
   const cores = ['#f2793d', '#38c6a8', '#c9d3e6'];
   Plotly.react('graf-radar', res.map((r, i) => ({
     type: 'scatterpolar', fill: 'toself', name: r.local.nome, opacity: 0.75, line: { color: cores[i] },
-    r: [...DIMS, DIMS[0]].map((d) => r.dimensoes[d] ?? 0), theta: [...DIMS, DIMS[0]].map((d) => CONFIG.dimensoes[d]),
+    r: [...dims, dims[0]].map((d) => r.dimensoes[d] ?? null), theta: [...dims, dims[0]].map((d) => CONFIG.dimensoes[d]),
   })), { ...PLOTLY_LAYOUT, title: { text: 'Similaridade por dimensão (0–100)', font: { size: 15 } }, polar: { bgcolor: 'rgba(0,0,0,0)', radialaxis: { range: [0, 100], gridcolor: '#303a52' }, angularaxis: { gridcolor: '#303a52' } }, legend: { orientation: 'h', y: -0.15 } }, PLOTLY_CFG);
   $('#tab-comp').innerHTML = `<thead><tr><th>Variável</th>${res.map((r) => `<th>${esc(r.local.nome)}</th>`).join('')}</tr></thead><tbody>
     <tr><td><b>Índice S</b></td>${res.map((r) => `<td class="n"><b>${fmt(r.S)}</b></td>`).join('')}</tr>
@@ -118,10 +134,11 @@ document.querySelectorAll('[data-corpo]').forEach((b) => b.addEventListener('cli
   montarControles(); atualizar();
 }));
 $('#ref').addEventListener('change', (e) => { estado.ref = e.target.value; montarControles(); atualizar(); });
-$('#obj').addEventListener('change', (e) => { estado.obj = e.target.value; pesos = { ...CONFIG.objetivos[estado.obj].pesos }; montarControles(); atualizar(); });
+$('#obj').addEventListener('change', (e) => { estado.obj = e.target.value; pesos = { ...CONFIG.objetivos[estado.obj].pesos }; personalizado = false; montarControles(); atualizar(); });
 $('#pesos').addEventListener('input', (e) => {
   if (!e.target.dataset.chave) return;
   pesos[e.target.dataset.chave] = Number(e.target.value);
+  personalizado = true;
   e.target.nextElementSibling.value = e.target.value;
   atualizar();
 });

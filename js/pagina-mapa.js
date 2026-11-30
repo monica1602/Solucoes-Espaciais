@@ -1,13 +1,17 @@
 import { pontuar } from './motor.js';
 import {
   CONFIG, LOCAIS, CELULAS, META, VARIAVEIS, COMPAT, REF_POR_ID, LOCAL_POR_ID, STATUS, CORES_STATUS,
-  fmt, esc, lerEstado, gravarEstado, opcoesReferencia, corEscala,
+  fmt, esc, lerEstado, gravarEstado, opcoesReferencia, corEscala, pesosDaUrl, codificarPesos, consulta,
 } from './comum.js';
 
 const estado = lerEstado();
 const $ = (s) => document.querySelector(s);
 const ref = () => REF_POR_ID[estado.ref];
-const pesos = () => CONFIG.objetivos[estado.obj].pesos;
+let { pesos: pesosAtuais, personalizado } = pesosDaUrl(estado.obj);
+const pesos = () => pesosAtuais;
+const q = (extra) => consulta(estado, pesosAtuais, personalizado, extra);
+const celulaInicial = new URLSearchParams(location.search).get('celula');
+const retangulos = {};
 const statusAtivos = new Set(Object.keys(STATUS));
 
 const mapa = L.map('mapa', { worldCopyJump: true }).setView([-12, -48], 4);
@@ -30,6 +34,8 @@ legenda.onAdd = () => {
   return d;
 };
 legenda.addTo(mapa);
+mapa.on('popupopen', () => { legenda.getContainer().style.visibility = 'hidden'; });
+mapa.on('popupclose', () => { legenda.getContainer().style.visibility = ''; });
 
 function popupLocal(l, r) {
   return `<h4>${esc(l.nome)}</h4><div>${esc(l.uf ? `${l.uf}, ` : '')}${esc(l.pais)} · <b style="color:${CORES_STATUS[l.status]}">${STATUS[l.status]}</b></div>
@@ -37,7 +43,7 @@ function popupLocal(l, r) {
     <div><small>${esc(l.fato)}</small></div>
     ${l.hipotese ? `<div style="margin-top:.3rem"><small><b>Hipótese:</b> ${esc(l.hipotese)}</small></div>` : ''}
     <div style="margin-top:.3rem"><small><b>Limitação:</b> ${esc(l.limite)}</small></div>
-    <div style="margin-top:.4rem"><a href="indice.html?ref=${estado.ref}&obj=${estado.obj}&local=${l.id}">Abrir ficha no índice →</a></div>`;
+    <div style="margin-top:.4rem"><a href="indice.html${q({ local: l.id })}">Abrir ficha no índice →</a></div>`;
 }
 
 function popupCelula(c, r) {
@@ -48,11 +54,11 @@ function popupCelula(c, r) {
     <div><small>Chuva ${fmt(c.precip, 0)} mm/ano · NDVI ${fmt(c.ndvi, 2)} · declividade ${fmt(c.declividade)}° · rugosidade ${fmt(c.rugosidade)} m</small></div>
     <div><small>Análogo conhecido mais parecido (IA): <b>${esc(viz.nome)}</b> · raridade regional ${fmt(c.raridade * 100, 0)}%${c.anomalo ? ' (célula rara)' : ''}</small></div>
     <div><small>Geologia não avaliada: verificar no mapa do SGB/CPRM.</small></div>
-    <div style="margin-top:.4rem"><a href="descoberta.html?ref=${estado.ref}&obj=${estado.obj}&celula=${c.id}">Ver na descoberta →</a></div>`;
+    <div style="margin-top:.4rem"><a href="descoberta.html${q({ celula: c.id })}">Ver na descoberta →</a></div>`;
 }
 
 function desenhar() {
-  gravarEstado({ ref: estado.ref, obj: estado.obj, local: null });
+  gravarEstado({ ref: estado.ref, obj: estado.obj, local: null, w: personalizado ? codificarPesos(pesosAtuais) : null });
   camadaGrade.clearLayers();
   camadaLocais.clearLayers();
   const meio = META.grade.passo / 2;
@@ -65,13 +71,19 @@ function desenhar() {
       L.rectangle([[c.lat - meio, c.lon - meio], [c.lat + meio, c.lon + meio]], {
         color: raro ? '#c084fc' : corEscala(r.S / 100), weight: raro ? 2 : 0.3, fillColor: corEscala(r.S / 100), fillOpacity: 0.62,
       }).bindPopup(popupCelula(c, r)).addTo(camadaGrade);
+      retangulos[c.id] = { c, camada: camadaGrade.getLayers().at(-1) };
     }
   }
   const visiveis = LOCAIS.filter((l) => statusAtivos.has(l.status));
   for (const l of visiveis) {
     const r = pontuar(l, ref(), pesos(), VARIAVEIS, COMPAT);
-    L.circleMarker([l.lat, l.lon], { radius: 6 + (r.S ?? 0) / 12, color: '#0d0f17', weight: 1.5, fillColor: CORES_STATUS[l.status], fillOpacity: 0.95 })
+    const m = L.circleMarker([l.lat, l.lon], { radius: 6 + (r.S ?? 0) / 12, color: '#0d0f17', weight: 1.5, fillColor: CORES_STATUS[l.status], fillOpacity: 0.95 })
       .bindTooltip(`${l.nome} – S ${fmt(r.S, 0)}`).bindPopup(popupLocal(l, r)).addTo(camadaLocais);
+    const el = m.getElement();
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', `${l.nome}, ${STATUS[l.status]}, índice ${fmt(r.S, 0)}`);
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); m.openPopup(); } });
   }
   const top = notas.sort((a, b) => b.S - a.S).slice(0, 3);
   $('#resumo').innerHTML = `<b>${visiveis.length}</b> locais visíveis${notas.length ? ` e <b>${notas.length}</b> células da grade.<br>Células com maior S para ${esc(ref().nome)}: ${top.map((t) => `${fmt(t.c.lat, 1)}°, ${fmt(t.c.lon, 1)}° (S ${fmt(t.S, 0)})`).join('; ')}.` : '.'}<br><small>Células são hipóteses para investigação, não análogos confirmados.</small>`;
@@ -80,7 +92,7 @@ function desenhar() {
 function controles() {
   document.querySelectorAll('[data-corpo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.corpo === ref().corpo)));
   opcoesReferencia($('#ref'), ref().corpo, estado.ref);
-  $('#obj').innerHTML = Object.entries(CONFIG.objetivos).map(([k, o]) => `<option value="${k}"${k === estado.obj ? ' selected' : ''}>${esc(o.nome)}</option>`).join('');
+  $('#obj').innerHTML = Object.entries(CONFIG.objetivos).map(([k, o]) => `<option value="${k}"${k === estado.obj ? ' selected' : ''}>${esc(o.nome)}${k === estado.obj && personalizado ? ' (pesos personalizados)' : ''}</option>`).join('');
 }
 
 $('#status').innerHTML = Object.entries(STATUS).filter(([k]) => k !== 'hipotetico').map(([k, n]) => `<label><input type="checkbox" value="${k}" checked> <span style="color:${CORES_STATUS[k]}">●</span> ${n}</label>`).join('');
@@ -91,7 +103,7 @@ document.querySelectorAll('[data-corpo]').forEach((b) => b.addEventListener('cli
   controles(); desenhar();
 }));
 $('#ref').addEventListener('change', (e) => { estado.ref = e.target.value; desenhar(); });
-$('#obj').addEventListener('change', (e) => { estado.obj = e.target.value; desenhar(); });
+$('#obj').addEventListener('change', (e) => { estado.obj = e.target.value; pesosAtuais = { ...CONFIG.objetivos[estado.obj].pesos }; personalizado = false; controles(); desenhar(); });
 $('#ver-grade').addEventListener('change', desenhar);
 $('#ver-raros').addEventListener('change', desenhar);
 $('#ver-brasil').addEventListener('click', () => mapa.setView([-14, -50], 4));
@@ -100,3 +112,8 @@ $('#ver-nordeste').addEventListener('click', () => mapa.fitBounds([[META.grade.l
 
 controles();
 desenhar();
+if (retangulos[celulaInicial]) {
+  const { c, camada } = retangulos[celulaInicial];
+  mapa.setView([c.lat, c.lon], 7);
+  camada.openPopup();
+}
