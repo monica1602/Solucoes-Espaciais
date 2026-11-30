@@ -35,6 +35,7 @@ function atualizar() {
   candidatos = CELULAS
     .filter((c) => c.ndvi !== null && c.ndvi !== undefined && c.ndvi <= ndviMax && (!$('#so-raros').checked || c.anomalo))
     .map((c) => ({ c, ...pontuar(c, ref(), pesos(), VARIAVEIS, COMPAT) }))
+    .filter((x) => x.S !== null)
     .sort((a, b) => b.S - a.S)
     .slice(0, Number($('#n-top').value));
   const linhas = candidatos.map((x, i) => [x, i + 1]);
@@ -50,7 +51,7 @@ function atualizar() {
       <td class="n">${fmt(x.c.raridade * 100, 0)}%${x.c.anomalo ? ' <span class="selo st-hipotetico">rara</span>' : ''}</td>
       <td class="n"><span style="color:${CORES_GRUPO[x.c.cluster]}">●</span> ${x.c.cluster + 1}</td>
       <td>${locais.length ? locais.map((l) => `${esc(l.nome)} <small>(${STATUS[l.status]})</small>`).join('<br>') : '<small>nenhum</small>'}</td></tr>`;
-  }).join('') || '<tr><td colspan="8">Nenhuma célula atende aos filtros.</td></tr>';
+  }).join('') || '<tr><td colspan="8">Nenhuma célula atende aos filtros ou pode ser pontuada com os pesos atuais.</td></tr>';
   pca();
   $('#link-mapa').href = `mapa.html${consulta(estado, pesosAtuais, personalizado)}`;
 }
