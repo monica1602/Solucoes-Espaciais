@@ -4,6 +4,8 @@
 
 **Apresentação em slides:** [PDF](slides/AnalogBR-apresentacao.pdf) · [PowerPoint](slides/AnalogBR-apresentacao.pptx) – 16 slides com telas reais do site.
 
+**Vídeo narrado:** [AnalogBR-video.mp4](slides/AnalogBR-video.mp4) – 2 min 8 s mostrando o site em uso.
+
 Protótipo para o desafio **“Identifique locais na Terra análogos a bases lunares permanentes e a Marte”** (NASA Space Apps Challenge). O AnalogBR combina três abordagens em um único site estático:
 
 | Abordagem | Página | Pergunta que responde |
@@ -170,7 +172,7 @@ São 10 testes em [`tests/motor.test.mjs`](tests/motor.test.mjs): similaridade e
 │   ├── referencias.json       perfis de Marte e da Lua, variáveis, pesos e compatibilidades
 │   ├── brutos/                locais.csv e grade.csv coletados
 │   └── resultados/            grade_ia.csv, indice_pesos_padrao.csv e validacao.csv
-├── slides/                    apresentação do site em PDF e PowerPoint
+├── slides/                    apresentação do site em PDF e PowerPoint e vídeo narrado
 ├── tests/motor.test.mjs
 └── package.json               script npm test
 ```
